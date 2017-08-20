@@ -1,14 +1,19 @@
 import serial
+import time
 
+# See https://stackoverflow.com/a/38758773
 ser = serial.Serial('/dev/cu.usbmodem1411', 9600)
-#while True:
-#  print ser.readline()
-
+latest='00'
 def read_serial():
-  while True:
-    yield ser.readline()
+  global latest
+  while (ser.in_waiting>0): #if incoming bytes are waiting to be read from the serial input buffer
+	latest = ser.readline().strip()
+  return latest
+def read_buttons():
+  return [int(x) for x in read_serial()]
 
-for value in read_serial():
-  print value
+while (True):
+  print "buttons: ", read_buttons()
+  time.sleep(5)
 
-# TODO: https://stackoverflow.com/questions/17553543/pyserial-non-blocking-read-loop
+  
