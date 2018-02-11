@@ -1,0 +1,100 @@
+<html>
+<head>
+    <title>Freeloader</title>
+    <script type="text/javascript" src="http://code.jquery.com/jquery-latest.min.js"></script>
+</head>
+<body>
+    <p>Hold your button down: 1 point</p>
+    <p>Don't hold it down: 2 points</p>
+    <p>Red: <span id="player1">0</span></p>
+    <p>Green: <span id="player2">0</span></p>
+    <p>Purple: <span id="player3">0</span></p>
+    <p>Orange: <span id="player4">0</span></p>
+    <p>Today's high score: <span id="high_score">-1</span></p>
+    <p>Most rounds played today: <span id="most_rounds">0</span></p>
+    <p>Timer: <span id="timer"></span></p>
+    <p><span id="message"></span></p>
+    <script type="text/javascript">
+        var keyCodeOne = 49; // code for the '1' key
+        var rounds = 0;
+        var scores = [0, 0, 0, 0];
+        var buttons = [false, false, false, false];
+        var numPlayers = scores.length;
+
+        function getHighScore() {
+            var hs = localStorage.getItem("highscore")
+            return hs == null ? 0 : hs;
+        }
+        function getMostRounds() {
+            var mr = localStorage.getItem("mostrounds")
+            return mr == null ? 0 : mr;
+        }
+
+        $('#high_score').text(getHighScore());
+        $('#most_rounds').text(getMostRounds());
+
+        $(document).keydown(function(evt) {
+          if (evt.which >= keyCodeOne && evt.which < keyCodeOne + numPlayers) { // key 1 and upwards
+            buttons[evt.which - keyCodeOne] = true;
+          }
+        }).keyup(function(evt) {
+          if (evt.which >= keyCodeOne && evt.which < keyCodeOne + numPlayers) { // key 1 and upwards
+            buttons[evt.which - keyCodeOne] = false;
+          }
+        });
+
+        function countdown(callback) {
+            var c = 5
+            $('#timer').text(c)
+            var interval = setInterval(function(){
+                c--;
+                if (c >= 0) {
+                    $('#timer').text(c)
+                }
+                if (c == 0) {
+                    clearInterval(interval)
+                    callback()
+                }
+    	    }, 1000)
+        }
+        function updateScores() {
+            var any = false;
+            buttons.forEach(function(item, index, array) {
+                any = any || item;
+            });
+            if (!any) {
+                $('#message').text("Game over!")
+            } else {
+                rounds++;
+                buttons.forEach(function(item, index, array) {
+                    if (item) {
+                        scores[index] += 1;
+                    } else {
+                        scores[index] += 2;
+                    }
+                });
+                scores.forEach(function(item, index, array) {
+                    $('#player' + (index + 1)).text(item)
+                });
+                updateHighScore();
+                updateMostRounds();
+                countdown(updateScores)
+            }
+        }
+        function updateHighScore() {
+            var max = Math.max(...scores);
+            if (max > getHighScore()) {
+                localStorage.setItem("highscore", max);
+                $('#high_score').text(getHighScore());
+            }
+        }
+        function updateMostRounds() {
+            if (rounds > getMostRounds()) {
+                localStorage.setItem("mostrounds", rounds);
+                $('#most_rounds').text(getMostRounds());
+            }
+        }
+    	countdown(updateScores)
+    </script>
+</body>
+</html>
