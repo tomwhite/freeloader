@@ -2,18 +2,127 @@
 <head>
     <title>Freeloader</title>
     <script type="text/javascript" src="http://code.jquery.com/jquery-latest.min.js"></script>
+    <style>
+        body {
+            color: white;
+            background-color: black;
+            font-family: Verdana, Geneva, sans-serif;
+        }
+
+        #outer {
+            width: 1000px;
+            margin: auto;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .row-container {
+            padding: 2px;
+            margin: 2px;
+            border: 0px solid white;
+            text-align:center;
+        }
+
+        .centered {
+            text-align: center;
+        }
+
+        .score_circle {
+            display: inline-block;
+            border-radius: 150%;
+            width: 150px;
+            height: 150px;
+            border: 2px solid white;
+            text-align: center;
+            line-height: 150px;
+            font-weight: bold;
+            font-size: 4em;
+            margin: 20px;
+        }
+
+        #red_circle {
+            background-color: red;
+        }
+        #green_circle {
+            background-color: green;
+        }
+        #purple_circle {
+            background-color: purple;
+        }
+        #orange_circle {
+            background-color: orange;
+        }
+
+        #highscore_box {
+            display:inline-block;
+            width: 150px;
+            height: 150px;
+            margin: 1em;
+            border: 0px solid white;
+        }
+
+        #most_rounds_box {
+            display:inline-block;
+            width: 150px;
+            height: 150px;
+            margin: 1em;
+            border: 0px solid white;
+        }
+
+        #timer_box {
+            display:inline-block;
+            position: relative;
+            border-radius: 30px;
+            width: 150px;
+            height: 150px;
+            border: 5px solid white;
+            line-height: 150px;
+            margin: 1em;
+        }
+
+        #timer_text {
+            position: absolute;
+            width: 100px;
+            top: -60px;
+            left: 25px;
+        }
+
+        #timer {
+            font-weight: bold;
+            font-size: 4em;
+        }
+
+        #high_score {
+            font-weight: bold;
+            font-size: 2em;
+        }
+
+        #most_rounds {
+            font-weight: bold;
+            font-size: 2em;
+        }
+
+        </style>
 </head>
 <body>
-    <p>Hold your button down: 1 point</p>
-    <p>Don't hold it down: 2 points</p>
-    <p>Red: <span id="player1">0</span></p>
-    <p>Green: <span id="player2">0</span></p>
-    <p>Purple: <span id="player3">0</span></p>
-    <p>Orange: <span id="player4">0</span></p>
-    <p>Today's high score: <span id="high_score">-1</span></p>
-    <p>Most rounds played today: <span id="most_rounds">0</span></p>
-    <p>Timer: <span id="timer"></span></p>
-    <p><span id="message"></span></p>
+    <div id="outer">
+    <div class="centered">Hold your button down: 1 point</div>
+    <div class="centered">Don't hold it down: 2 points</div>
+    <div class="row-container">
+        <div id="red_circle" class="score_circle"><span id="player1">0</span></div>
+        <div id="green_circle" class="score_circle"><span id="player2">0</span></div>
+        <div id="purple_circle" class="score_circle"><span id="player3">0</span></div>
+        <div id="orange_circle" class="score_circle"><span id="player4">0</span></div>
+    </div>
+    <div class="row-container">
+        <div id="highscore_box">Today's high score: <div id="high_score">0</div></div>
+        <div id="timer_box"><div id="timer_text">Timer:</div><div id="timer"></div></div>
+        <div id="most_rounds_box">Most rounds played today: <div id="most_rounds">0</div></div>
+    </div>
+    <div id="message" class="centered"></div>
+    </div>
     <script type="text/javascript">
         var keyCodeOne = 49; // code for the '1' key
         var rounds = 0;
