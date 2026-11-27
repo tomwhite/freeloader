@@ -138,13 +138,25 @@
         var scores = Array(numPlayers).fill(0);
         var buttons = Array(numPlayers).fill(false);
 
+        function today() {
+            const d = new Date();
+            return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+        }
         function getHighScore() {
-            var hs = localStorage.getItem("highscore")
-            return hs == null ? 0 : hs;
+            try {
+                const saved = JSON.parse(localStorage.getItem("highscore"));
+                return saved?.date === today() ? saved.score : 0;
+            } catch {
+                return 0;  // nothing saved yet, bad data, or storage blocked
+            }
         }
         function getMostRounds() {
-            var mr = localStorage.getItem("mostrounds")
-            return mr == null ? 0 : mr;
+            try {
+                const saved = JSON.parse(localStorage.getItem("mostrounds"));
+                return saved?.date === today() ? saved.rounds : 0;
+            } catch {
+                return 0;  // nothing saved yet, bad data, or storage blocked
+            }
         }
 
         $('#high_score').text(getHighScore());
@@ -199,15 +211,23 @@
             }
         }
         function updateHighScore() {
-            var max = Math.max(...scores);
+            const max = Math.max(...scores);
             if (max > getHighScore()) {
-                localStorage.setItem("highscore", max);
+                try {
+                    localStorage.setItem("highscore", JSON.stringify({date: today(), score: max}));
+                } catch {
+                    // ignore error
+                }
                 $('#high_score').text(getHighScore());
             }
         }
         function updateMostRounds() {
             if (rounds > getMostRounds()) {
-                localStorage.setItem("mostrounds", rounds);
+                try {
+                    localStorage.setItem("mostrounds", JSON.stringify({date: today(), rounds: rounds}));
+                } catch {
+                    // ignore error
+                }
                 $('#most_rounds').text(getMostRounds());
             }
         }
