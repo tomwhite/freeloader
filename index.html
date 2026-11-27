@@ -1,7 +1,6 @@
 <html>
 <head>
     <title>Freeloader</title>
-    <script type="text/javascript" src="http://code.jquery.com/jquery-latest.min.js"></script>
     <style>
         body {
             color: white;
@@ -159,26 +158,27 @@
             }
         }
 
-        $('#high_score').text(getHighScore());
-        $('#most_rounds').text(getMostRounds());
+        document.querySelector('#high_score').textContent = getHighScore();
+        document.querySelector('#most_rounds').textContent = getMostRounds();
 
-        $(document).keydown(function(evt) {
-          if (evt.which >= keyCodeOne && evt.which < keyCodeOne + numPlayers) { // key 1 and upwards
-            buttons[evt.which - keyCodeOne] = true;
-          }
-        }).keyup(function(evt) {
-          if (evt.which >= keyCodeOne && evt.which < keyCodeOne + numPlayers) { // key 1 and upwards
-            buttons[evt.which - keyCodeOne] = false;
-          }
+        document.addEventListener("keydown", function(evt) {
+            if (evt.which >= keyCodeOne && evt.which < keyCodeOne + numPlayers) { // key 1 and upwards
+                buttons[evt.which - keyCodeOne] = true;
+            }
+        });
+        document.addEventListener("keyup", function(evt) {
+            if (evt.which >= keyCodeOne && evt.which < keyCodeOne + numPlayers) { // key 1 and upwards
+                buttons[evt.which - keyCodeOne] = false;
+            }
         });
 
         function countdown(callback) {
             var c = 5
-            $('#timer').text(c)
+            document.querySelector('#timer').textContent = c
             var interval = setInterval(function(){
                 c--;
                 if (c >= 0) {
-                    $('#timer').text(c)
+                    document.querySelector('#timer').textContent = c
                 }
                 if (c == 0) {
                     clearInterval(interval)
@@ -192,7 +192,7 @@
                 any = any || item;
             });
             if (!any) {
-                $('#message').text("Game over!")
+                document.querySelector('#message').textContent = "Game over!";
             } else {
                 rounds++;
                 buttons.forEach(function(item, index, array) {
@@ -203,7 +203,7 @@
                     }
                 });
                 scores.forEach(function(item, index, array) {
-                    $('#player' + (index + 1)).text(item)
+                    document.querySelector('#player' + (index + 1)).textContent = item;
                 });
                 updateHighScore();
                 updateMostRounds();
@@ -218,7 +218,7 @@
                 } catch {
                     // ignore error
                 }
-                $('#high_score').text(getHighScore());
+                document.querySelector('#high_score').textContent = getHighScore();
             }
         }
         function updateMostRounds() {
@@ -228,7 +228,7 @@
                 } catch {
                     // ignore error
                 }
-                $('#most_rounds').text(getMostRounds());
+                document.querySelector('#most_rounds').textContent = getMostRounds();
             }
         }
     	countdown(updateScores)
