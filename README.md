@@ -1,5 +1,9 @@
 # Freeloader
 
+Re-creation of a [cooperative group game](https://www.exploratorium.edu/exhibits/freeloader) from the Exploratorium in San Francisco
+
+More [photos](https://www.chriscerrito.work/portfolio/freeloader)
+
 ## The Rules
 
 From: https://www.exploratorium.edu/sites/default/files/pdfs/sos/Activity_7_Freeloader.pdf
