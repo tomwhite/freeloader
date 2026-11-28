@@ -8,3 +8,17 @@ body {
     -webkit-user-select: none;
     -webkit-touch-callout: none;
 }
+
+/* Matches the start button on the phones (controller.html): a white circle with a red > */
+.start-icon {
+    display: inline-block;
+    width: 1.6em;
+    height: 1.6em;
+    line-height: 1.6em;
+    border-radius: 50%;
+    background-color: white;
+    color: var(--start-color);  /* player 1's red, set from circleColors by each page's script */
+    font-weight: bold;
+    text-align: center;
+    vertical-align: middle;
+}

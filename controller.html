@@ -47,19 +47,22 @@
         }
 
         #start {
-            font-size: 1.2em;
-            padding: 0.6em 1.5em;
-            border: 2px solid white;
-            border-radius: 0.5em;
-            background: transparent;
-            color: white;
+            width: min(22vw, 16vh);
+            aspect-ratio: 1;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            background-color: white;
+            color: var(--start-color);  /* player 1's red, set from circleColors in the script */
+            font: bold min(14vw, 10vh) Verdana, Geneva, sans-serif;
+            touch-action: manipulation;  /* no double-tap zoom */
         }
     </style>
 </head>
 <body>
     <p id="status" aria-live="polite">Joining&hellip;</p>
     <button id="press" aria-label="Hold" disabled></button>
-    <button id="start">Start</button>
+    <button id="start" aria-label="Start">&gt;</button>
 
     <script type="module">
         // The phone controller. Opened from the screen's QR code as controller.html#ROOMCODE.
@@ -71,6 +74,7 @@
         const statusEl = document.querySelector('#status');
         const pressEl = document.querySelector('#press');
         const startEl = document.querySelector('#start');
+        startEl.style.setProperty('--start-color', circleColors[0]);
 
         const code = location.hash.slice(1);
         if (!code) {

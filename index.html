@@ -5,8 +5,8 @@
     <title>Freeloader</title>
     <link rel="stylesheet" href="common.css">
     <style>
-        body {
-            cursor: none;
+        body.playing {
+            cursor: none;  /* hide the pointer during the game; the lobby needs it for the join link */
         }
 
         #outer {
@@ -119,14 +119,14 @@
         <p class="centered">Your dilemma: Play for yourself&mdash;or for the group.</p>
         <p class="centered">Scan the QR code on your phone to join.</p>
         <div id="qr"></div>
-        <p class="centered">or open <a id="join_link"></a></p>
+        <p class="centered">or open <a id="join_link" target="_blank"></a></p>
     </div>
     <div class="game">
         <p class="centered">Hold your button down: 1 point</p>
         <p class="centered">Don't hold it down: 2 points</p>
     </div>
     <div id="circles" class="row-container"></div>
-    <p class="lobby centered">Press &gt; to start after everyone has joined.</p>
+    <p class="lobby centered">Press <span class="start-icon" role="img" aria-label="Start">&gt;</span> to start after everyone has joined.</p>
     <div class="game">
     <div class="row-container">
         <div class="stat">Today's high score: <div id="high_score" class="stat-value">0</div></div>
@@ -137,8 +137,10 @@
     </div>
     </div>
     <script type="module">
-        import {startGame} from './game.js';
+        import {startGame, circleColors} from './game.js';
         import {keyboardPlayers} from './keyboard.js';
+
+        document.querySelector('.start-icon').style.setProperty('--start-color', circleColors[0]);
 
         // Players join with their phones; index.html?keyboard uses keys 1-6 instead and skips the lobby.
         let players;

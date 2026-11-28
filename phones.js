@@ -18,11 +18,8 @@ export function phonePlayers({controllerUrl = 'controller.html'} = {}) {
     const players = new EventTarget();
     const emit = (type, seat) => players.dispatchEvent(new CustomEvent(type, {detail: {seat}}));
 
-    // Keep the room code in the URL, so reloading the screen reopens the same room.
-    if (!location.hash) {
-        location.hash = Math.random().toString(36).slice(2, 6).toUpperCase();
-    }
-    players.code = location.hash.slice(1);
+    // A new room every time the screen loads, so refreshing starts a new session.
+    players.code = Math.random().toString(36).slice(2, 6).toUpperCase();
     players.joinUrl = new URL(`${controllerUrl}#${players.code}`, location.href).href;
 
     const room = joinRoom(roomConfig, players.code);
