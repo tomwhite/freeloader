@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Freeloader</title>
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+        }
+
+        body {
+            color: white;
+            background-color: black;
+            font-family: Verdana, Geneva, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5em;
+            text-align: center;
+            /* no text selection, magnifier or callout menu when a finger is held down */
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        #status {
+            font-size: 1.5em;
+            margin: 0;
+        }
+
+        #press {
+            width: min(70vw, 50vh);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            border: 4px solid white;
+            background-color: var(--seat-color, #444);
+            color: black;
+            font: bold 2em Verdana, Geneva, sans-serif;
+            touch-action: none;  /* holding the button must not scroll or zoom */
+        }
+
+        #press.down {
+            border-width: 12px;
+            filter: brightness(0.75);
+            transform: scale(0.95);
+        }
+
+        #press:disabled {
+            opacity: 0.3;
+        }
+
+        #start {
+            font-size: 1.2em;
+            padding: 0.6em 1.5em;
+            border: 2px solid white;
+            border-radius: 0.5em;
+            background: transparent;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <p id="status" aria-live="polite">Joining&hellip;</p>
+    <button id="press" aria-label="Hold" disabled></button>
+    <button id="start">Start</button>
+
+    <script type="module">
+        // The phone controller. Opened from the screen's QR code as controller.html#ROOMCODE.
+        // Sends {button: 'press' | 'release' | 'start'} to the screen; see phones.js.
+        import {joinRoom} from 'https://esm.run/trystero@0.27.0';
+        import {roomConfig, numSeats} from './phones.js';
+        import {circleColors} from './game.js';
+
+        const statusEl = document.querySelector('#status');
+        const pressEl = document.querySelector('#press');
+        const startEl = document.querySelector('#start');
+
+        const code = location.hash.slice(1);
+        if (!code) {
+            statusEl.textContent = 'Scan the QR code on the screen to join.';
+            pressEl.hidden = startEl.hidden = true;
+        } else {
+            const room = joinRoom(roomConfig, code);
+            addEventListener('pagehide', () => room.leave());  // tell the screen right away when this tab closes
+            room.onError((err) => console.error('room error:', err.code || err.message));
+
+            const input = room.makeAction('input');
+            const send = (button) => input.send({button});
+
+            // Held = pressed. Pointer events work for touch and mouse alike, and pointer capture
+            // keeps the press going if the finger slides off the button.
+            let down = false;
+            function setDown(value) {
+                if (value !== down) {
+                    down = value;
+                    pressEl.classList.toggle('down', down);
+                    send(down ? 'press' : 'release');
+                }
+            }
+            pressEl.addEventListener('pointerdown', (evt) => {
+                pressEl.setPointerCapture(evt.pointerId);
+                setDown(true);
+            });
+            for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+                pressEl.addEventListener(type, () => setDown(false));
+            }
+            pressEl.addEventListener('contextmenu', (evt) => evt.preventDefault());  // long press menu
+
+            // The screen assigns seats; show ours, in its circle's color.
+            const seats = room.makeState('seats', {});
+            const {userId: me} = await room.getSelf();
+            function showSeat(s) {
+                const seat = s[me];
+                if (seat) {
+                    statusEl.hidden = true;
+                    pressEl.style.setProperty('--seat-color', circleColors[seat - 1]);
+                    pressEl.disabled = false;
+                } else {
+                    statusEl.hidden = false;
+                    statusEl.textContent = Object.keys(s).length >= numSeats ? 'Sorry, the game is full.' : 'Joining…';
+                    pressEl.disabled = true;
+                    setDown(false);
+                }
+            }
+            seats.onChange(showSeat);
+
+            startEl.addEventListener('click', () => send('start'));
+
+            // Keep the phone's screen on between presses. If it locks, release the button.
+            async function keepAwake() {
+                try {
+                    await navigator.wakeLock?.request('screen');
+                } catch {
+                    // not supported or not allowed; the phone may go to sleep
+                }
+            }
+            keepAwake();
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    setDown(false);
+                } else {
+                    keepAwake();
+                }
+            });
+
+            showSeat(seats.get());
+        }
+    </script>
+</body>
+</html>

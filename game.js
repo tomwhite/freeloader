@@ -12,7 +12,7 @@
 // See keyboard.js for an example source of these events.
 
 const maxSeats = 6;
-const circleColors = ['#fb263b', '#feba30', '#fcee36', '#b3f36a', '#1272f5', '#cf67f9'];
+export const circleColors = ['#fb263b', '#feba30', '#fcee36', '#b3f36a', '#1272f5', '#cf67f9'];
 
 export function startGame(players) {
     let rounds = 0;
@@ -56,6 +56,10 @@ export function startGame(players) {
     });
     onSeat('leave', (i) => {
         buttons[i] = false;
+        if (!started) {  // in the lobby, free the seat; during a game, keep the player's score on screen
+            joined[i] = false;
+            circleEls[i].hidden = true;
+        }
     });
     onSeat('press', (i) => {
         buttons[i] = true;
@@ -66,6 +70,7 @@ export function startGame(players) {
     players.addEventListener('start', () => {
         if (!started) {
             started = true;
+            document.body.classList.add('playing');  // switch from the lobby view to the game view
             countdown(updateScores);
         }
     });

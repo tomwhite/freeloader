@@ -28,7 +28,7 @@ the countdown. Do you have any questions?
 
 ## Computer version
 
-Instead of tokens we have buttons. Press your button (keys 1-6) instead of holding a token.
+Instead of tokens we have buttons. Press your button instead of holding a token.
 
 To run locally:
 

@@ -32,6 +32,29 @@
             margin: 0;
         }
 
+        /* The lobby shows until the game starts; game.js adds .playing to <body> on start. */
+        body.playing .lobby,
+        body:not(.playing) .game {
+            display: none;
+        }
+        body:not(.playing) .score_circle span {
+            visibility: hidden;  /* no scores yet in the lobby */
+        }
+
+        .title {
+            font-size: 3em;
+            font-weight: bold;
+        }
+
+        #qr {
+            width: 200px;
+            margin: 1em auto;
+        }
+
+        #join_link {
+            color: white;
+        }
+
         .score_circle {
             display: inline-block;
             border-radius: 50%;
@@ -94,9 +117,20 @@
 </head>
 <body>
     <div id="outer">
-    <p class="centered">Hold your button down: 1 point</p>
-    <p class="centered">Don't hold it down: 2 points</p>
+    <div class="lobby">
+        <p class="title centered">freeloader</p>
+        <p class="centered">Your dilemma: Play for yourself&mdash;or for the group.</p>
+        <p class="centered">Scan the QR code on your phone to join.</p>
+        <div id="qr"></div>
+        <p class="centered">or open <a id="join_link"></a></p>
+    </div>
+    <div class="game">
+        <p class="centered">Hold your button down: 1 point</p>
+        <p class="centered">Don't hold it down: 2 points</p>
+    </div>
     <div id="circles" class="row-container"></div>
+    <p class="lobby centered">Press &gt; to start after everyone has joined.</p>
+    <div class="game">
     <div class="row-container">
         <div class="stat">Today's high score: <div id="high_score" class="stat-value">0</div></div>
         <div id="timer_box"><div id="timer_text">Timer:</div><div id="timer"></div></div>
@@ -104,11 +138,36 @@
     </div>
     <p id="message" class="centered" aria-live="polite"></p>
     </div>
+    </div>
     <script type="module">
         import {startGame} from './game.js';
         import {keyboardPlayers} from './keyboard.js';
 
-        startGame(keyboardPlayers());
+        // Players join with their phones; index.html?keyboard uses keys 1-6 instead and skips the lobby.
+        let players;
+        if (!new URLSearchParams(location.search).has('keyboard')) {
+            // Loaded only when needed, as they are fetched from the CDN.
+            const {phonePlayers} = await import('./phones.js');
+            const {default: qrcode} = await import('https://esm.run/qrcode-generator@2.0.4');
+            players = phonePlayers();
+
+            const qr = qrcode(0, 'M');
+            qr.addData(players.joinUrl);
+            qr.make();
+            document.querySelector('#qr').innerHTML = qr.createSvgTag({cellSize: 8, margin: 2, scalable: true});
+            const link = document.querySelector('#join_link');
+            link.textContent = link.href = players.joinUrl;
+
+            // The host starts the game from the screen's keyboard.
+            document.addEventListener('keydown', (evt) => {
+                if (evt.key === '>') {
+                    players.dispatchEvent(new Event('start'));
+                }
+            });
+        } else {
+            players = keyboardPlayers();
+        }
+        startGame(players);
     </script>
 </body>
 </html>
