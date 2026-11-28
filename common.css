@@ -1,0 +1,10 @@
+/* Shared by the screen (index.html) and the phone controller (controller.html). */
+body {
+    color: white;
+    background-color: black;
+    font-family: Verdana, Geneva, sans-serif;
+    /* no text selection, magnifier or callout menu when a finger is held down */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
