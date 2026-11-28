@@ -12,6 +12,7 @@
 // See keyboard.js for an example source of these events.
 
 const maxSeats = 6;
+const minPlayers = 2;  // a game can't start with fewer players than this
 export const circleColors = ['#fb263b', '#feba30', '#fcee36', '#b3f36a', '#1272f5', '#cf67f9'];
 
 export function startGame(players) {
@@ -25,6 +26,7 @@ export function startGame(players) {
 
     const timerEl = document.querySelector('#timer');
     const messageEl = document.querySelector('#message');
+    const lobbyMessageEl = document.querySelector('#lobby_message');
     const highScoreEl = document.querySelector('#high_score');
     const mostRoundsEl = document.querySelector('#most_rounds');
 
@@ -55,6 +57,7 @@ export function startGame(players) {
     onSeat('join', (i) => {
         joined[i] = present[i] = true;
         circleEls[i].hidden = false;
+        lobbyMessageEl.textContent = '';
     });
     onSeat('leave', (i) => {
         buttons[i] = present[i] = false;
@@ -71,11 +74,23 @@ export function startGame(players) {
     });
     // 'start' begins the first game from the lobby, or a new game after game over.
     players.addEventListener('start', () => {
+        if (started && !gameOver) {
+            return;  // a game is already running
+        }
+        if (present.filter(Boolean).length < minPlayers) {
+            const notice = `At least ${minPlayers} players are needed to start.`;
+            if (started) {
+                messageEl.textContent = `Game over! ${notice}`;
+            } else {
+                lobbyMessageEl.textContent = notice;
+            }
+            return;
+        }
         if (!started) {
             started = true;
             document.body.classList.add('playing');  // switch from the lobby view to the game view
             countdown(updateScores);
-        } else if (gameOver) {
+        } else {
             newGame();
         }
     });
