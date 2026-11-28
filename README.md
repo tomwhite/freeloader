@@ -30,3 +30,10 @@ the countdown. Do you have any questions?
 
 Instead of tokens we have buttons. Press your button (keys 1-6) instead of holding a token.
 
+To run locally:
+
+```shell
+python -m http.server
+```
+
+Then open http://localhost:8000/
