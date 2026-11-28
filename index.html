@@ -157,16 +157,16 @@
             document.querySelector('#qr').innerHTML = qr.createSvgTag({cellSize: 8, margin: 2, scalable: true});
             const link = document.querySelector('#join_link');
             link.textContent = link.href = players.joinUrl;
-
-            // The host starts the game from the screen's keyboard.
-            document.addEventListener('keydown', (evt) => {
-                if (evt.key === '>') {
-                    players.dispatchEvent(new Event('start'));
-                }
-            });
         } else {
             players = keyboardPlayers();
         }
+
+        // The host starts the game, or a new one after game over, from the screen's keyboard.
+        document.addEventListener('keydown', (evt) => {
+            if (evt.key === '>') {
+                players.dispatchEvent(new Event('start'));
+            }
+        });
         startGame(players);
     </script>
 </body>

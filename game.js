@@ -17,9 +17,11 @@ export const circleColors = ['#fb263b', '#feba30', '#fcee36', '#b3f36a', '#1272f
 export function startGame(players) {
     let rounds = 0;
     let started = false;
+    let gameOver = false;
     const scores = Array(maxSeats).fill(0);
     const buttons = Array(maxSeats).fill(false);
-    const joined = Array(maxSeats).fill(false);
+    const joined = Array(maxSeats).fill(false);   // playing in this game
+    const present = Array(maxSeats).fill(false);  // in the seat right now
 
     const timerEl = document.querySelector('#timer');
     const messageEl = document.querySelector('#message');
@@ -51,11 +53,11 @@ export function startGame(players) {
         });
     }
     onSeat('join', (i) => {
-        joined[i] = true;
+        joined[i] = present[i] = true;
         circleEls[i].hidden = false;
     });
     onSeat('leave', (i) => {
-        buttons[i] = false;
+        buttons[i] = present[i] = false;
         if (!started) {  // in the lobby, free the seat; during a game, keep the player's score on screen
             joined[i] = false;
             circleEls[i].hidden = true;
@@ -67,13 +69,30 @@ export function startGame(players) {
     onSeat('release', (i) => {
         buttons[i] = false;
     });
+    // 'start' begins the first game from the lobby, or a new game after game over.
     players.addEventListener('start', () => {
         if (!started) {
             started = true;
             document.body.classList.add('playing');  // switch from the lobby view to the game view
             countdown(updateScores);
+        } else if (gameOver) {
+            newGame();
         }
     });
+
+    // Players who left during the last game are dropped; everyone else starts again from 0.
+    function newGame() {
+        gameOver = false;
+        rounds = 0;
+        messageEl.textContent = '';
+        for (let i = 0; i < maxSeats; i++) {
+            joined[i] = present[i];
+            circleEls[i].hidden = !present[i];
+            scores[i] = 0;
+            playerEls[i].textContent = 0;
+        }
+        countdown(updateScores);
+    }
 
     function today() {
         const d = new Date();
@@ -130,6 +149,7 @@ export function startGame(players) {
     function updateScores() {
         if (!buttons.some(Boolean)) {
             messageEl.textContent = 'Game over!';
+            gameOver = true;
             return;
         }
         rounds++;
