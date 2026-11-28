@@ -46,6 +46,10 @@
             background-color: var(--circle-color);
         }
 
+        .score_circle[hidden] {
+            display: none;  /* otherwise display: inline-block above wins over the hidden attribute */
+        }
+
         .stat {
             display:inline-block;
             width: 150px;
@@ -100,109 +104,11 @@
     </div>
     <p id="message" class="centered" aria-live="polite"></p>
     </div>
-    <script type="text/javascript">
-        const keyCodeOne = 49; // code for the '1' key
-        const numPlayers = 6;
-        let rounds = 0;
-        const scores = Array(numPlayers).fill(0);
-        const buttons = Array(numPlayers).fill(false);
+    <script type="module">
+        import {startGame} from './game.js';
+        import {keyboardPlayers} from './keyboard.js';
 
-        const timerEl = document.querySelector('#timer');
-        const messageEl = document.querySelector('#message');
-        const highScoreEl = document.querySelector('#high_score');
-        const mostRoundsEl = document.querySelector('#most_rounds');
-
-        const circleColors = ['#fb263b', '#feba30', '#fcee36', '#b3f36a', '#1272f5', '#cf67f9'];
-        const circlesRow = document.querySelector('#circles');
-        const playerEls = [];
-        for (let i = 0; i < numPlayers; i++) {
-            const circle = document.createElement('div');
-            circle.className = 'score_circle';
-            circle.style.setProperty('--circle-color', circleColors[i]);
-            circle.innerHTML = `<span id="player${i + 1}">0</span>`;
-            circlesRow.append(circle, ' ');
-            playerEls.push(circle.firstElementChild);
-        }
-
-        function today() {
-            const d = new Date();
-            return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-        }
-
-        // Daily records are stored as {date, <field>: value} and only count for today.
-        function getDaily(key, field) {
-            try {
-                const saved = JSON.parse(localStorage.getItem(key));
-                return saved?.date === today() ? saved[field] : 0;
-            } catch {
-                return 0;  // nothing saved yet, bad data, or storage blocked
-            }
-        }
-        function updateDaily(key, field, value, el) {
-            if (value > getDaily(key, field)) {
-                try {
-                    localStorage.setItem(key, JSON.stringify({date: today(), [field]: value}));
-                } catch {
-                    // ignore error
-                }
-            }
-            el.textContent = getDaily(key, field);
-        }
-
-        // Re-read the records so the display resets to 0 after midnight, even between games.
-        function showDailyRecords() {
-            highScoreEl.textContent = getDaily('highscore', 'score');
-            mostRoundsEl.textContent = getDaily('mostrounds', 'rounds');
-        }
-        showDailyRecords();
-        setInterval(showDailyRecords, 60 * 1000);
-
-        document.addEventListener('keydown', (evt) => {
-            if (evt.which >= keyCodeOne && evt.which < keyCodeOne + numPlayers) { // key 1 and upwards
-                buttons[evt.which - keyCodeOne] = true;
-            }
-        });
-        document.addEventListener('keyup', (evt) => {
-            if (evt.which >= keyCodeOne && evt.which < keyCodeOne + numPlayers) { // key 1 and upwards
-                buttons[evt.which - keyCodeOne] = false;
-            }
-        });
-
-        function showTimer(text) {
-            timerEl.textContent = text;
-            timerEl.classList.toggle('now', text === 'NOW!');
-        }
-        // Counts 5, 4, 3, 2, 1, then shows "NOW!" and calls callback.
-        function countdown(callback) {
-            let c = 5;
-            showTimer(c);
-            const interval = setInterval(() => {
-                c--;
-                if (c > 0) {
-                    showTimer(c);
-                } else {
-                    clearInterval(interval);
-                    showTimer('NOW!');
-                    callback();
-                }
-            }, 1000);
-        }
-        function updateScores() {
-            if (!buttons.some(Boolean)) {
-                messageEl.textContent = 'Game over!';
-                return;
-            }
-            rounds++;
-            buttons.forEach((pressed, i) => {
-                scores[i] += pressed ? 1 : 2;
-                playerEls[i].textContent = scores[i];
-            });
-            updateDaily('highscore', 'score', Math.max(...scores), highScoreEl);
-            updateDaily('mostrounds', 'rounds', rounds, mostRoundsEl);
-            setTimeout(() => countdown(updateScores), 1000);  // leave "NOW!" up for a second
-        }
-
-        countdown(updateScores);
+        startGame(keyboardPlayers());
     </script>
 </body>
 </html>
