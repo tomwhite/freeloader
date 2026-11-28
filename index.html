@@ -99,115 +99,96 @@
     <script type="text/javascript">
         const keyCodeOne = 49; // code for the '1' key
         const numPlayers = 6;
-        var rounds = 0;
-        var scores = Array(numPlayers).fill(0);
-        var buttons = Array(numPlayers).fill(false);
+        let rounds = 0;
+        const scores = Array(numPlayers).fill(0);
+        const buttons = Array(numPlayers).fill(false);
+
+        const timerEl = document.querySelector('#timer');
+        const messageEl = document.querySelector('#message');
+        const highScoreEl = document.querySelector('#high_score');
+        const mostRoundsEl = document.querySelector('#most_rounds');
 
         const circleColors = ['#fb263b', '#feba30', '#fcee36', '#b3f36a', '#1272f5', '#cf67f9'];
         const circlesRow = document.querySelector('#circles');
+        const playerEls = [];
         for (let i = 0; i < numPlayers; i++) {
             const circle = document.createElement('div');
             circle.className = 'score_circle';
             circle.style.setProperty('--circle-color', circleColors[i]);
             circle.innerHTML = `<span id="player${i + 1}">0</span>`;
             circlesRow.append(circle, ' ');
+            playerEls.push(circle.firstElementChild);
         }
 
         function today() {
             const d = new Date();
             return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
         }
-        function getHighScore() {
+
+        // Daily records are stored as {date, <field>: value} and only count for today.
+        function getDaily(key, field) {
             try {
-                const saved = JSON.parse(localStorage.getItem("highscore"));
-                return saved?.date === today() ? saved.score : 0;
+                const saved = JSON.parse(localStorage.getItem(key));
+                return saved?.date === today() ? saved[field] : 0;
             } catch {
                 return 0;  // nothing saved yet, bad data, or storage blocked
             }
         }
-        function getMostRounds() {
-            try {
-                const saved = JSON.parse(localStorage.getItem("mostrounds"));
-                return saved?.date === today() ? saved.rounds : 0;
-            } catch {
-                return 0;  // nothing saved yet, bad data, or storage blocked
+        function updateDaily(key, field, value, el) {
+            if (value > getDaily(key, field)) {
+                try {
+                    localStorage.setItem(key, JSON.stringify({date: today(), [field]: value}));
+                } catch {
+                    // ignore error
+                }
+                el.textContent = getDaily(key, field);
             }
         }
 
-        document.querySelector('#high_score').textContent = getHighScore();
-        document.querySelector('#most_rounds').textContent = getMostRounds();
+        highScoreEl.textContent = getDaily('highscore', 'score');
+        mostRoundsEl.textContent = getDaily('mostrounds', 'rounds');
 
-        document.addEventListener("keydown", function(evt) {
+        document.addEventListener('keydown', (evt) => {
             if (evt.which >= keyCodeOne && evt.which < keyCodeOne + numPlayers) { // key 1 and upwards
                 buttons[evt.which - keyCodeOne] = true;
             }
         });
-        document.addEventListener("keyup", function(evt) {
+        document.addEventListener('keyup', (evt) => {
             if (evt.which >= keyCodeOne && evt.which < keyCodeOne + numPlayers) { // key 1 and upwards
                 buttons[evt.which - keyCodeOne] = false;
             }
         });
 
         function countdown(callback) {
-            var c = 5
-            document.querySelector('#timer').textContent = c
-            var interval = setInterval(function(){
+            let c = 5;
+            timerEl.textContent = c;
+            const interval = setInterval(() => {
                 c--;
                 if (c >= 0) {
-                    document.querySelector('#timer').textContent = c
+                    timerEl.textContent = c;
                 }
-                if (c == 0) {
-                    clearInterval(interval)
-                    callback()
+                if (c === 0) {
+                    clearInterval(interval);
+                    callback();
                 }
-    	    }, 1000)
+            }, 1000);
         }
         function updateScores() {
-            var any = false;
-            buttons.forEach(function(item, index, array) {
-                any = any || item;
+            if (!buttons.some(Boolean)) {
+                messageEl.textContent = 'Game over!';
+                return;
+            }
+            rounds++;
+            buttons.forEach((pressed, i) => {
+                scores[i] += pressed ? 1 : 2;
+                playerEls[i].textContent = scores[i];
             });
-            if (!any) {
-                document.querySelector('#message').textContent = "Game over!";
-            } else {
-                rounds++;
-                buttons.forEach(function(item, index, array) {
-                    if (item) {
-                        scores[index] += 1;
-                    } else {
-                        scores[index] += 2;
-                    }
-                });
-                scores.forEach(function(item, index, array) {
-                    document.querySelector('#player' + (index + 1)).textContent = item;
-                });
-                updateHighScore();
-                updateMostRounds();
-                countdown(updateScores)
-            }
+            updateDaily('highscore', 'score', Math.max(...scores), highScoreEl);
+            updateDaily('mostrounds', 'rounds', rounds, mostRoundsEl);
+            countdown(updateScores);
         }
-        function updateHighScore() {
-            const max = Math.max(...scores);
-            if (max > getHighScore()) {
-                try {
-                    localStorage.setItem("highscore", JSON.stringify({date: today(), score: max}));
-                } catch {
-                    // ignore error
-                }
-                document.querySelector('#high_score').textContent = getHighScore();
-            }
-        }
-        function updateMostRounds() {
-            if (rounds > getMostRounds()) {
-                try {
-                    localStorage.setItem("mostrounds", JSON.stringify({date: today(), rounds: rounds}));
-                } catch {
-                    // ignore error
-                }
-                document.querySelector('#most_rounds').textContent = getMostRounds();
-            }
-        }
-    	countdown(updateScores)
+
+        countdown(updateScores);
     </script>
 </body>
 </html>
