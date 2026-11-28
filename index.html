@@ -1,5 +1,7 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
+    <meta charset="utf-8">
     <title>Freeloader</title>
     <style>
         body {
@@ -26,6 +28,7 @@
 
         .centered {
             text-align: center;
+            margin: 0;
         }
 
         .score_circle {
@@ -113,8 +116,8 @@
 </head>
 <body>
     <div id="outer">
-    <div class="centered">Hold your button down: 1 point</div>
-    <div class="centered">Don't hold it down: 2 points</div>
+    <p class="centered">Hold your button down: 1 point</p>
+    <p class="centered">Don't hold it down: 2 points</p>
     <div class="row-container">
         <div id="red_circle" class="score_circle"><span id="player1">0</span></div>
         <div id="orange_circle" class="score_circle"><span id="player2">0</span></div>
@@ -128,7 +131,7 @@
         <div id="timer_box"><div id="timer_text">Timer:</div><div id="timer"></div></div>
         <div id="most_rounds_box">Most rounds played today: <div id="most_rounds">0</div></div>
     </div>
-    <div id="message" class="centered"></div>
+    <p id="message" class="centered" aria-live="polite"></p>
     </div>
     <script type="text/javascript">
         const keyCodeOne = 49; // code for the '1' key
