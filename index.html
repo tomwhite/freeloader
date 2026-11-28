@@ -77,6 +77,10 @@
             font-size: 4em;
         }
 
+        #timer.now {
+            font-size: 2em;  /* "NOW!" doesn't fit at the countdown size */
+        }
+
         .stat-value {
             font-weight: bold;
             font-size: 2em;
@@ -141,12 +145,17 @@
                 } catch {
                     // ignore error
                 }
-                el.textContent = getDaily(key, field);
             }
+            el.textContent = getDaily(key, field);
         }
 
-        highScoreEl.textContent = getDaily('highscore', 'score');
-        mostRoundsEl.textContent = getDaily('mostrounds', 'rounds');
+        // Re-read the records so the display resets to 0 after midnight, even between games.
+        function showDailyRecords() {
+            highScoreEl.textContent = getDaily('highscore', 'score');
+            mostRoundsEl.textContent = getDaily('mostrounds', 'rounds');
+        }
+        showDailyRecords();
+        setInterval(showDailyRecords, 60 * 1000);
 
         document.addEventListener('keydown', (evt) => {
             if (evt.which >= keyCodeOne && evt.which < keyCodeOne + numPlayers) { // key 1 and upwards
@@ -159,16 +168,21 @@
             }
         });
 
+        function showTimer(text) {
+            timerEl.textContent = text;
+            timerEl.classList.toggle('now', text === 'NOW!');
+        }
+        // Counts 5, 4, 3, 2, 1, then shows "NOW!" and calls callback.
         function countdown(callback) {
             let c = 5;
-            timerEl.textContent = c;
+            showTimer(c);
             const interval = setInterval(() => {
                 c--;
-                if (c >= 0) {
-                    timerEl.textContent = c;
-                }
-                if (c === 0) {
+                if (c > 0) {
+                    showTimer(c);
+                } else {
                     clearInterval(interval);
+                    showTimer('NOW!');
                     callback();
                 }
             }, 1000);
@@ -185,7 +199,7 @@
             });
             updateDaily('highscore', 'score', Math.max(...scores), highScoreEl);
             updateDaily('mostrounds', 'rounds', rounds, mostRoundsEl);
-            countdown(updateScores);
+            setTimeout(() => countdown(updateScores), 1000);  // leave "NOW!" up for a second
         }
 
         countdown(updateScores);
