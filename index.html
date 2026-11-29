@@ -38,14 +38,29 @@
             visibility: hidden;  /* no scores yet in the lobby */
         }
 
+        /* Sized by the window height (vh) so the whole lobby still fits on shorter screens;
+           clamp() keeps them between a minimum and maximum size. */
         .title {
-            font-size: 3em;
+            font-size: clamp(3em, 9vh, 6em);
             font-weight: bold;
+        }
+
+        .subtitle {
+            font-size: clamp(1.2em, 3.5vh, 2em);
+            margin-bottom: 4vh;  /* space between the heading and the rest of the lobby */
         }
 
         #qr {
             width: 200px;
             margin: 1em auto;
+        }
+
+        /* Keep a line's worth of space for messages even when they're empty. The page is centred
+           vertically, so a message appearing would otherwise push everything up. */
+        #message,
+        #lobby_message {
+            min-height: 1.5em;
+            line-height: 1.5em;
         }
 
         #join_link {
@@ -71,7 +86,10 @@
         }
 
         .stat {
-            display:inline-block;
+            display: inline-flex;  /* a column, so the label and number sit in the middle of the box */
+            flex-direction: column;
+            justify-content: center;
+            vertical-align: middle;  /* line up the box centres, not the text, so the timer text can't move the row */
             width: 150px;
             height: 150px;
             margin: 1em;
@@ -79,6 +97,7 @@
 
         #timer_box {
             display:inline-block;
+            vertical-align: middle;  /* line up the box centres, not the text, so the timer text can't move the row */
             position: relative;
             border-radius: 30px;
             width: 150px;
@@ -116,7 +135,7 @@
     <div id="outer">
     <div class="lobby">
         <p class="title centered">freeloader</p>
-        <p class="centered">Your dilemma: Play for yourself&mdash;or for the group.</p>
+        <p class="subtitle centered">Your dilemma: Play for yourself&mdash;or for the group.</p>
         <p class="centered">Scan the QR code on your phone to join.</p>
         <div id="qr"></div>
         <p class="centered">or open <a id="join_link" target="_blank"></a></p>

@@ -36,4 +36,8 @@ To run locally:
 python -m http.server
 ```
 
-Then open http://localhost:8000/
+Then open http://localhost:8000/ and use the QR code to connect phones as controllers.
+There must be at least two players to play.
+
+Or open http://localhost:8000/?keyboard to use keys (1-6) as buttons. This is useful
+for testing.
